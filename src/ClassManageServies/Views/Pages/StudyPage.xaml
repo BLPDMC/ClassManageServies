@@ -1,0 +1,249 @@
+<UserControl x:Class="ClassManageServies.Views.Pages.StudyPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:ClassManageServies.Controls"
+             FontFamily="{StaticResource Font.Ui}" FontSize="13">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,20,24,32" MaxWidth="1180" HorizontalAlignment="Stretch">
+
+            <!-- 页头 -->
+            <StackPanel Margin="0,0,0,16">
+                <TextBlock Text="自习课监控" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Brush.Ink}" />
+                <TextBlock x:Name="PageDesc" FontSize="12.5" Foreground="{StaticResource Brush.Ink3}" Margin="0,4,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- 录制控制条 -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                <StackPanel>
+                    <Grid Margin="16,14,16,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse x:Name="RecDot" Width="8" Height="8" Fill="{StaticResource Brush.Ink3}" VerticalAlignment="Center" />
+                            <StackPanel Margin="10,0,0,0">
+                                <TextBlock x:Name="RecordTitle" Text="未在录制" FontSize="13.5" FontWeight="SemiBold"
+                                           Foreground="{StaticResource Brush.Ink}" />
+                                <TextBlock x:Name="RecordDesc" Text="开启与关闭均需输入口令，口令不会明文保存。"
+                                           FontSize="11.5" Foreground="{StaticResource Brush.Ink3}" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+                        <TextBlock x:Name="RecordElapsed" Grid.Column="1" Text="00:00:00"
+                                   FontFamily="{StaticResource Font.Mono}" FontSize="20" FontWeight="SemiBold"
+                                   Foreground="{StaticResource Brush.Ink}" VerticalAlignment="Center" Margin="20,0,20,0" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="BtnStart" Style="{StaticResource BtnPrimary}" Click="OnStartClick" Padding="14,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <controls:Icon Data="{StaticResource Ico.Play}" Width="13" Height="13"
+                                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                    <TextBlock Text="开启录制" Margin="6,0,0,0" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="BtnStop" Style="{StaticResource BtnDanger}" Click="OnStopClick" Padding="14,0" Visibility="Collapsed">
+                                <StackPanel Orientation="Horizontal">
+                                    <controls:Icon Data="{StaticResource Ico.Stop}" Width="13" Height="13"
+                                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                    <TextBlock Text="停止录制" Margin="6,0,0,0" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                    <Border BorderBrush="{StaticResource Brush.Line2}" BorderThickness="0,1,0,0" Padding="16,10">
+                        <WrapPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,20,0">
+                                <TextBlock Text="分段时长" FontSize="11.5" Foreground="{StaticResource Brush.Ink3}" />
+                                <TextBlock x:Name="ParamSegment" Text="10 分钟" FontSize="12" FontWeight="Medium"
+                                           Foreground="{StaticResource Brush.Ink}" Margin="6,0,0,0" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,20,0">
+                                <TextBlock Text="音频阈值" FontSize="11.5" Foreground="{StaticResource Brush.Ink3}" />
+                                <TextBlock x:Name="ParamThreshold" Text="-40 dB" FontSize="12" FontWeight="Medium"
+                                           Foreground="{StaticResource Brush.Ink}" Margin="6,0,0,0" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,20,0">
+                                <TextBlock Text="本次分段" FontSize="11.5" Foreground="{StaticResource Brush.Ink3}" />
+                                <TextBlock x:Name="ParamSegments" Text="0" FontFamily="{StaticResource Font.Mono}" FontSize="12"
+                                           FontWeight="Medium" Foreground="{StaticResource Brush.Ink}" Margin="6,0,0,0" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,20,0">
+                                <TextBlock Text="编码" FontSize="11.5" Foreground="{StaticResource Brush.Ink3}" />
+                                <TextBlock Text="H.264 + AAC · MP4" FontSize="12" FontWeight="Medium"
+                                           Foreground="{StaticResource Brush.Ink}" Margin="6,0,0,0" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="后期处理" FontSize="11.5" Foreground="{StaticResource Brush.Ink3}" />
+                                <TextBlock Text="拼接 · 提取 M4A · RMS 统计" FontSize="12" FontWeight="Medium"
+                                           Foreground="{StaticResource Brush.Ink}" Margin="6,0,0,0" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="20,0,0,0" VerticalAlignment="Center"
+                                        ToolTip="默认关闭。开启后仅在自习录制中低频采样检测人物身体，空闲时分析摄像头抓拍照片并归档；关闭时不加载模型、无额外开销">
+                                <TextBlock Text="人物分析" FontSize="11.5" Foreground="{StaticResource Brush.Ink3}" VerticalAlignment="Center" />
+                                <CheckBox x:Name="PersonToggle" Style="{StaticResource SwitchStyle}" Margin="8,0,0,0"
+                                          VerticalAlignment="Center" Click="OnPersonToggleClick" />
+                                <TextBlock x:Name="PersonStatus" Text="关闭" FontSize="12" FontWeight="Medium"
+                                           Foreground="{StaticResource Brush.Ink}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </WrapPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- 实时画面 -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                <StackPanel>
+                    <Border Height="42" BorderBrush="{StaticResource Brush.Line2}" BorderThickness="0,0,0,1" Padding="14,0">
+                        <Grid>
+                            <TextBlock Text="实时画面" Style="{StaticResource PanelHeaderText}" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock x:Name="PreviewMeta" Text="等待录制" Style="{StaticResource MetaText}" />
+                                <Button x:Name="BtnMagnify" Style="{StaticResource BtnLink}" Content="放大预览"
+                                        Margin="12,0,0,0" Visibility="Collapsed" Click="OnMagnifyClick"
+                                        ToolTip="打开最大化预览窗口，大画面显示实时画面并在旁边显示实时分贝" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Grid Margin="14,14,14,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="236" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- 画面区（16:9 观感，图片按比例适配） -->
+                        <Border Grid.Column="0" Background="{StaticResource Brush.PreviewBg}" CornerRadius="6"
+                                Height="320" ClipToBounds="True">
+                            <Grid>
+                                <Image x:Name="PreviewImage" Stretch="Uniform"
+                                       RenderOptions.BitmapScalingMode="HighQuality" />
+                                <TextBlock x:Name="PreviewPlaceholder" Text="开始录制后在此显示摄像头画面"
+                                           Foreground="#8CA0B3" FontSize="12.5"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Border x:Name="LiveBadge" Background="{StaticResource Brush.Red}" CornerRadius="4"
+                                        Padding="7,3" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                        Margin="12,12,0,0" Visibility="Collapsed">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="6" Height="6" Fill="White" VerticalAlignment="Center" />
+                                        <TextBlock Text="LIVE" Foreground="White" FontSize="10.5" FontWeight="SemiBold"
+                                                   Margin="5,0,0,0" FontFamily="{StaticResource Font.Mono}" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- 录制信息 -->
+                        <StackPanel Grid.Column="1" Margin="16,0,0,0">
+                            <TextBlock Text="录制信息" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Brush.Ink}" Margin="0,0,0,8" />
+                            <Grid Height="30">
+                                <TextBlock Text="录制时长" FontSize="12" Foreground="{StaticResource Brush.Ink2}" VerticalAlignment="Center" />
+                                <TextBlock x:Name="LiveElapsed" Text="00:00:00" FontFamily="{StaticResource Font.Mono}" FontSize="12"
+                                           Foreground="{StaticResource Brush.Ink}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                            <Grid Height="30">
+                                <TextBlock Text="当前分段" FontSize="12" Foreground="{StaticResource Brush.Ink2}" VerticalAlignment="Center" />
+                                <TextBlock x:Name="LiveSegment" Text="—" FontSize="12" Foreground="{StaticResource Brush.Ink}"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                            <Grid Height="30">
+                                <TextBlock Text="本段进度" FontSize="12" Foreground="{StaticResource Brush.Ink2}" VerticalAlignment="Center" />
+                                <TextBlock x:Name="LiveProgress" Text="—" FontFamily="{StaticResource Font.Mono}" FontSize="12"
+                                           Foreground="{StaticResource Brush.Ink}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                            <Grid Height="30">
+                                <TextBlock Text="已完成分段" FontSize="12" Foreground="{StaticResource Brush.Ink2}" VerticalAlignment="Center" />
+                                <TextBlock x:Name="LiveSegCount" Text="0" FontFamily="{StaticResource Font.Mono}" FontSize="12"
+                                           Foreground="{StaticResource Brush.Ink}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                            <Grid Height="30">
+                                <TextBlock Text="音频阈值" FontSize="12" Foreground="{StaticResource Brush.Ink2}" VerticalAlignment="Center" />
+                                <TextBlock x:Name="LiveThreshold" Text="-40 dB" FontSize="12" Foreground="{StaticResource Brush.Ink}"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                            <Border BorderBrush="{StaticResource Brush.Line2}" BorderThickness="0,1,0,0" Margin="0,8,0,8" />
+                            <TextBlock Text="预览按配置帧率显示摄像头当前画面，只用于查看录制状态，不写入录像，不影响录制质量。"
+                                       FontSize="11.5" Foreground="{StaticResource Brush.Ink3}" TextWrapping="Wrap" LineHeight="18" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 录制记录 -->
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <Border Height="42" BorderBrush="{StaticResource Brush.Line2}" BorderThickness="0,0,0,1" Padding="14,0">
+                        <Grid>
+                            <TextBlock Text="录制记录" Style="{StaticResource PanelHeaderText}" />
+                            <Button Style="{StaticResource BtnLink}" Content="刷新" HorizontalAlignment="Right"
+                                    VerticalAlignment="Center" Click="OnRefreshSessionsClick" />
+                        </Grid>
+                    </Border>
+
+                    <!-- 表头 -->
+                    <Border Background="{StaticResource Brush.Surface2}" BorderBrush="{StaticResource Brush.Line2}"
+                            BorderThickness="0,0,0,1" Height="32" Padding="14,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="140" />
+                                <ColumnDefinition Width="96" />
+                                <ColumnDefinition Width="76" />
+                                <ColumnDefinition Width="54" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="164" />
+                                <ColumnDefinition Width="56" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="开始时间" Style="{StaticResource MetaText}" />
+                            <TextBlock Grid.Column="1" Text="时长" Style="{StaticResource MetaText}" />
+                            <TextBlock Grid.Column="2" Text="状态" Style="{StaticResource MetaText}" />
+                            <TextBlock Grid.Column="3" Text="分段" Style="{StaticResource MetaText}" />
+                            <TextBlock Grid.Column="4" Text="音量超限" Style="{StaticResource MetaText}" />
+                            <TextBlock Grid.Column="5" Text="文件" Style="{StaticResource MetaText}" />
+                            <TextBlock Grid.Column="6" Text="操作" Style="{StaticResource MetaText}" />
+                        </Grid>
+                    </Border>
+
+                    <Grid MinHeight="120">
+                        <ListBox x:Name="SessionList" Style="{StaticResource PlainList}"
+                                 MaxHeight="300" ItemContainerStyle="{StaticResource ListRowFixed}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="14,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="140" />
+                                            <ColumnDefinition Width="96" />
+                                            <ColumnDefinition Width="76" />
+                                            <ColumnDefinition Width="54" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="164" />
+                                            <ColumnDefinition Width="56" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding StartText}" FontFamily="{StaticResource Font.Mono}"
+                                                   FontSize="12" Foreground="{StaticResource Brush.Ink2}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding DurationText}" FontFamily="{StaticResource Font.Mono}"
+                                                   FontSize="12" Foreground="{StaticResource Brush.Ink2}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="{Binding StateText}" FontSize="12" FontWeight="Medium"
+                                                   Foreground="{Binding StateBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="3" Text="{Binding SegmentsText}" FontFamily="{StaticResource Font.Mono}"
+                                                   FontSize="12" Foreground="{StaticResource Brush.Ink2}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="4" Text="{Binding ExceedText}" FontSize="12"
+                                                   Foreground="{Binding ExceedBrush}" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" Margin="0,0,10,0" />
+                                        <TextBlock Grid.Column="5" Text="{Binding FileText}" FontSize="12"
+                                                   Foreground="{StaticResource Brush.Ink2}" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" Margin="0,0,10,0"
+                                                   ToolTip="{Binding ToolTipText}" />
+                                        <Button Grid.Column="6" Style="{StaticResource BtnLink}" Content="打开"
+                                                HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                Tag="{Binding}" IsEnabled="{Binding CanOpen}" Click="OnOpenSessionClick" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock x:Name="SessionEmpty" Text="暂无录制记录" FontSize="12.5"
+                                   Foreground="{StaticResource Brush.Ink3}" HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" Visibility="Collapsed" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

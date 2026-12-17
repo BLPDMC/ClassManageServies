@@ -1,0 +1,187 @@
+<UserControl x:Class="ClassManageServies.Views.Pages.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="{StaticResource Font.Ui}" FontSize="13">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,20,24,32" MaxWidth="1180" HorizontalAlignment="Stretch">
+
+            <StackPanel Margin="0,0,0,16">
+                <TextBlock Text="设置" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Brush.Ink}" />
+                <TextBlock Text="录制帧率与分辨率、摄像头、数据目录、启动后自动运行的程序。修改后自动保存，录制参数在下次开始录制时生效。" FontSize="12.5"
+                           Foreground="{StaticResource Brush.Ink3}" Margin="0,4,0,0" />
+            </StackPanel>
+
+            <!-- 录制设置 -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                <StackPanel>
+                    <Border Height="42" BorderBrush="{StaticResource Brush.Line2}" BorderThickness="0,0,0,1" Padding="14,0">
+                        <TextBlock Text="录制设置" Style="{StaticResource PanelHeaderText}" />
+                    </Border>
+                    <StackPanel Margin="16,6,16,12">
+                        <Grid Height="46">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="160" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="录制帧率" FontSize="12.5" Foreground="{StaticResource Brush.Ink}" />
+                                <TextBlock Text="影响视频帧率，越高越流畅也越占资源" FontSize="11" Foreground="{StaticResource Brush.Ink3}" />
+                            </StackPanel>
+                            <Border Grid.Column="1" Background="{StaticResource Brush.Line2}" CornerRadius="6"
+                                    Padding="2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="Fps15" Style="{StaticResource SegmentedItemStyle}" GroupName="FpsPick"
+                                                 Content="15 帧" Tag="15" Checked="OnFpsChecked" />
+                                    <RadioButton x:Name="Fps24" Style="{StaticResource SegmentedItemStyle}" GroupName="FpsPick"
+                                                 Content="24 帧" Tag="24" Checked="OnFpsChecked" />
+                                    <RadioButton x:Name="Fps30" Style="{StaticResource SegmentedItemStyle}" GroupName="FpsPick"
+                                                 Content="30 帧" Tag="30" Checked="OnFpsChecked" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Border Height="1" Background="{StaticResource Brush.Line2}" />
+
+                        <Grid Height="46">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="160" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="录制分辨率" FontSize="12.5" Foreground="{StaticResource Brush.Ink}" />
+                                <TextBlock Text="摄像头录制输出，按比例缩放并补黑边；原始为摄像头原始分辨率" FontSize="11" Foreground="{StaticResource Brush.Ink3}" />
+                            </StackPanel>
+                            <Border Grid.Column="1" Background="{StaticResource Brush.Line2}" CornerRadius="6"
+                                    Padding="2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="Res0" Style="{StaticResource SegmentedItemStyle}" GroupName="ResPick"
+                                                 Content="原始分辨率" Tag="0x0" Checked="OnResChecked" />
+                                    <RadioButton x:Name="Res1080" Style="{StaticResource SegmentedItemStyle}" GroupName="ResPick"
+                                                 Content="1920×1080" Tag="1920x1080" Checked="OnResChecked" />
+                                    <RadioButton x:Name="Res900" Style="{StaticResource SegmentedItemStyle}" GroupName="ResPick"
+                                                 Content="1600×900" Tag="1600x900" Checked="OnResChecked" />
+                                    <RadioButton x:Name="Res720" Style="{StaticResource SegmentedItemStyle}" GroupName="ResPick"
+                                                 Content="1280×720" Tag="1280x720" Checked="OnResChecked" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Border Height="1" Background="{StaticResource Brush.Line2}" />
+
+                        <Grid Height="46">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="160" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="实时预览帧率" FontSize="12.5" Foreground="{StaticResource Brush.Ink}" />
+                                <TextBlock Text="只影响监看画面，不影响录制帧率" FontSize="11" Foreground="{StaticResource Brush.Ink3}" />
+                            </StackPanel>
+                            <Border Grid.Column="1" Background="{StaticResource Brush.Line2}" CornerRadius="6"
+                                    Padding="2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="P10" Style="{StaticResource SegmentedItemStyle}" GroupName="PreviewPick"
+                                                 Content="10 帧" Tag="10" Checked="OnPreviewFpsChecked" />
+                                    <RadioButton x:Name="P15" Style="{StaticResource SegmentedItemStyle}" GroupName="PreviewPick"
+                                                 Content="15 帧" Tag="15" Checked="OnPreviewFpsChecked" />
+                                    <RadioButton x:Name="P20" Style="{StaticResource SegmentedItemStyle}" GroupName="PreviewPick"
+                                                 Content="20 帧" Tag="20" Checked="OnPreviewFpsChecked" />
+                                    <RadioButton x:Name="P30" Style="{StaticResource SegmentedItemStyle}" GroupName="PreviewPick"
+                                                 Content="30 帧" Tag="30" Checked="OnPreviewFpsChecked" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 摄像头 -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                <StackPanel>
+                    <Border Height="42" BorderBrush="{StaticResource Brush.Line2}" BorderThickness="0,0,0,1" Padding="14,0">
+                        <Grid>
+                            <TextBlock Text="摄像头" Style="{StaticResource PanelHeaderText}" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock x:Name="CameraHint" Text="" Style="{StaticResource MetaText}" Margin="0,0,10,0" />
+                                <Button Style="{StaticResource BtnLink}" Content="重新检测" Click="OnProbeCamerasClick" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <StackPanel Margin="16,12,16,14">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <CheckBox x:Name="CameraEnabledToggle" Style="{StaticResource SwitchStyle}"
+                                      VerticalAlignment="Center" Click="OnCameraEnabledClick" />
+                            <TextBlock Text="抓拍时使用摄像头拍照" FontSize="12.5" Foreground="{StaticResource Brush.Ink}"
+                                       VerticalAlignment="Center" Margin="10,0,0,0" />
+                        </StackPanel>
+                        <WrapPanel x:Name="CameraList" />
+                        <TextBlock Text="所选摄像头同时用于：自习课录制、随机点名、抓拍拍照。切换后下次开始录制/拍照生效；若摄像头被占用或无设备，会自动跳过拍照，不影响截屏。"
+                                   FontSize="11.5" Foreground="{StaticResource Brush.Ink3}" Margin="0,10,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 启动后自动运行 -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                <StackPanel>
+                    <Border Height="42" BorderBrush="{StaticResource Brush.Line2}" BorderThickness="0,0,0,1" Padding="14,0">
+                        <TextBlock Text="启动后运行的程序" Style="{StaticResource PanelHeaderText}" />
+                    </Border>
+                    <StackPanel Margin="16,12,16,14">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <CheckBox x:Name="AutoStartToggle" Style="{StaticResource SwitchStyle}"
+                                      VerticalAlignment="Center" Click="OnAutoStartClick" />
+                            <TextBlock Text="程序启动后自动运行下面指定的程序" FontSize="12.5"
+                                       Foreground="{StaticResource Brush.Ink}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                        </StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="StartPathBox" Style="{StaticResource InputBox}"
+                                     ToolTip="可执行文件或快捷方式的完整路径" />
+                            <Button Grid.Column="1" Style="{StaticResource BtnBase}" Content="浏览…"
+                                    Margin="8,0,0,0" Click="OnBrowseStartProgram" />
+                            <Button Grid.Column="2" Style="{StaticResource BtnPrimary}" Content="应用"
+                                    Margin="8,0,0,0" Click="OnApplyStartProgram" />
+                        </Grid>
+                        <TextBlock Text="例如 C:\Program Files\SomeApp\app.exe。只会在本程序启动后运行一次（约延迟 2 秒）。"
+                                   FontSize="11.5" Foreground="{StaticResource Brush.Ink3}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 数据 -->
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <Border Height="42" BorderBrush="{StaticResource Brush.Line2}" BorderThickness="0,0,0,1" Padding="14,0">
+                        <TextBlock Text="数据" Style="{StaticResource PanelHeaderText}" />
+                    </Border>
+                    <StackPanel Margin="16,12,16,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="数据根目录（所有截图、照片、录制、人物归档与日志均保存在此目录）"
+                                           FontSize="12" Foreground="{StaticResource Brush.Ink2}" />
+                                <TextBlock x:Name="DataRootText" Text="" FontSize="11.5" Foreground="{StaticResource Brush.Ink3}"
+                                           TextWrapping="Wrap" Margin="0,3,0,0" FontFamily="{StaticResource Font.Mono}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{StaticResource BtnBase}" Content="更改目录…"
+                                    VerticalAlignment="Center" Margin="8,0,0,0" Click="OnChangeDataFolderClick" />
+                            <Button Grid.Column="2" Style="{StaticResource BtnBase}" Content="打开数据目录"
+                                    VerticalAlignment="Center" Margin="8,0,0,0" Click="OnOpenDataFolderClick" />
+                        </Grid>
+                        <TextBlock Text="默认使用程序所在目录。若电脑装有还原卡（冰点还原），建议把数据目录改到 D 盘等非还原分区；修改后重启程序生效。"
+                                   FontSize="11.5" Foreground="{StaticResource Brush.Ink3}" Margin="0,10,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

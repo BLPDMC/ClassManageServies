@@ -1,0 +1,150 @@
+<Window x:Class="ClassManageServies.Views.RecordingPreviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="实时预览"
+        WindowStyle="None" ResizeMode="NoResize" WindowState="Maximized"
+        ShowInTaskbar="True" Background="#0B0E12"
+        FontFamily="{StaticResource Font.Ui}" FontSize="13"
+        Foreground="White" UseLayoutRounding="True" SnapsToDevicePixels="True"
+        PreviewKeyDown="OnPreviewKeyDown">
+    <Window.Resources>
+        <Style x:Key="DarkBtn" TargetType="Button">
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Foreground" Value="#C9D0DA" />
+            <Setter Property="Background" Value="#1E242C" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" CornerRadius="5" Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#2A323D" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="54" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 顶栏 -->
+        <Border Grid.Row="0" Background="#12161C" BorderBrush="#1E242C" BorderThickness="0,0,0,1">
+            <Grid Margin="20,0,16,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#D92D20" CornerRadius="4" Padding="8,3">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="7" Height="7" Fill="White" VerticalAlignment="Center" />
+                            <TextBlock Text="LIVE" Foreground="White" FontSize="11" FontWeight="SemiBold"
+                                       Margin="6,0,0,0" FontFamily="{StaticResource Font.Mono}" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="正在录制 · 实时画面" FontSize="14" FontWeight="SemiBold"
+                               Foreground="White" VerticalAlignment="Center" Margin="12,0,0,0" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock x:Name="HeadElapsed" Text="00:00:00" FontFamily="{StaticResource Font.Mono}"
+                               FontSize="18" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center"
+                               Margin="0,0,18,0" />
+                    <Button Style="{StaticResource DarkBtn}" Content="退出预览 (Esc)" Click="OnCloseClick" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 主体：左预览 + 右分贝 -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="320" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="#000000" ClipToBounds="True">
+                <Grid>
+                    <Image x:Name="PreviewImage" Stretch="Uniform"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
+                    <TextBlock x:Name="PreviewPlaceholder" Text="正在等待首帧画面…"
+                               Foreground="#8CA0B3" FontSize="14"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Background="#12161C" BorderBrush="#1E242C" BorderThickness="1,0,0,0">
+                <StackPanel Margin="22,22,22,16">
+                    <TextBlock Text="实时分贝" FontSize="12.5" Foreground="#8A919E" />
+
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <TextBlock x:Name="DbValue" Text="—" FontFamily="{StaticResource Font.Mono}"
+                                   FontSize="46" FontWeight="SemiBold" Foreground="White" />
+                        <TextBlock Text="dB" FontSize="15" Foreground="#8A919E" VerticalAlignment="Bottom"
+                                   Margin="6,0,0,9" />
+                    </StackPanel>
+
+                    <!-- 电平条：-60dB ~ 0dB -->
+                    <Grid Width="240" Height="18" HorizontalAlignment="Left" Margin="0,10,0,0">
+                        <Border Background="#1F2730" CornerRadius="4" />
+                        <Border x:Name="LevelFill" Width="0" HorizontalAlignment="Left" CornerRadius="4"
+                                Background="#165DFF" />
+                        <Border x:Name="ThresholdMark" Width="2" Height="18" Background="#F5A524"
+                                HorizontalAlignment="Left" Margin="100,0,0,0" />
+                    </Grid>
+                    <Grid Width="240" Margin="0,6,0,0">
+                        <TextBlock Text="-60" FontSize="10.5" Foreground="#5F6B7A" FontFamily="{StaticResource Font.Mono}" />
+                        <TextBlock Text="0" FontSize="10.5" Foreground="#5F6B7A" FontFamily="{StaticResource Font.Mono}"
+                                   HorizontalAlignment="Right" />
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <TextBlock x:Name="DbStatus" Text="正常" FontSize="12.5" FontWeight="SemiBold"
+                                   Foreground="#3DD68C" VerticalAlignment="Center" />
+                        <TextBlock x:Name="DbThreshold" Text="阈值 -40 dB" FontSize="11.5" Foreground="#8A919E"
+                                   VerticalAlignment="Center" Margin="10,0,0,0" />
+                    </StackPanel>
+                    <TextBlock x:Name="DbPeak" Text="峰值 — dB" FontSize="11.5" Foreground="#8A919E" Margin="0,6,0,0" />
+
+                    <Border Height="1" Background="#1E242C" Margin="0,18,0,16" />
+
+                    <TextBlock Text="录制信息" FontSize="12.5" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,10" />
+                    <Grid Height="30">
+                        <TextBlock Text="录制时长" FontSize="12" Foreground="#8A919E" VerticalAlignment="Center" />
+                        <TextBlock x:Name="InfoElapsed" Text="00:00:00" FontFamily="{StaticResource Font.Mono}" FontSize="12"
+                                   Foreground="White" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Height="30">
+                        <TextBlock Text="当前分段" FontSize="12" Foreground="#8A919E" VerticalAlignment="Center" />
+                        <TextBlock x:Name="InfoSegment" Text="—" FontSize="12" Foreground="White"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Height="30">
+                        <TextBlock Text="本段进度" FontSize="12" Foreground="#8A919E" VerticalAlignment="Center" />
+                        <TextBlock x:Name="InfoProgress" Text="—" FontFamily="{StaticResource Font.Mono}" FontSize="12"
+                                   Foreground="White" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Height="30">
+                        <TextBlock Text="已完成分段" FontSize="12" Foreground="#8A919E" VerticalAlignment="Center" />
+                        <TextBlock x:Name="InfoSegCount" Text="0" FontFamily="{StaticResource Font.Mono}" FontSize="12"
+                                   Foreground="White" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <TextBlock Text="关闭此窗口只退出预览，不会停止录制。按 Esc 也可关闭。"
+                               FontSize="11.5" Foreground="#5F6B7A" TextWrapping="Wrap" LineHeight="18"
+                               Margin="0,18,0,0" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

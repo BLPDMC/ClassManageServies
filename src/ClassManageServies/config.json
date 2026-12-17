@@ -1,0 +1,53 @@
+{
+  "General": {
+    "DataRoot": "",
+    "Language": "zh-CN",
+    "AutoStartProgram": false,
+    "StartProgramPath": ""
+  },
+  "Capture": {
+    "IntervalMinutes": 5,
+    "CaptureOnForegroundChange": true,
+    "ForegroundDebounceMs": 1500,
+    "MinIntervalSeconds": 20,
+    "JpegQuality": 82,
+    "CameraEnabled": true,
+    "CameraIndex": 0,
+    "CameraPhotoOnCapture": true,
+    "CameraWidth": 1280,
+    "CameraHeight": 720
+  },
+  "ProcessMonitor": {
+    "PollIntervalMs": 1000,
+    "RecordExistingOnStart": false,
+    "AutoRestartProtected": true,
+    "ProtectRestartThrottleSeconds": 5
+  },
+  "Guard": {
+    "WatchdogEnabled": true,
+    "WatchdogHeartbeatSeconds": 5,
+    "PreventExitWithoutPassword": true
+  },
+  "Study": {
+    "RecordScreen": true,
+    "RecordMicrophone": true,
+    "FfmpegPath": "tools/ffmpeg.exe",
+    "OutputFps": 30,
+    "OutputWidth": 0,
+    "OutputHeight": 0,
+    "PreviewFps": 20,
+    "PasswordMinLength": 4,
+    "SegmentMinutes": 10,
+    "AudioThresholdDb": -40,
+    "ExtractAudio": true,
+    "AnalyzeAudio": true,
+    "KeepSegments": false,
+    "AudioDevice": "",
+    "PersonAnalysis": false,
+    "PersonModelPath": "tools/models/nanodet.onnx",
+    "PersonSampleSeconds": 5,
+    "PersonConfidence": 0.35,
+    "PersonThreads": 1,
+    "PersonIdleScan": true
+  }
+}

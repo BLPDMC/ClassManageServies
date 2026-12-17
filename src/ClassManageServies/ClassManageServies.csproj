@@ -1,0 +1,87 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- 界面改为 WPF 原生控件（不再内嵌浏览器内核）；WinForms 仅用于托盘 NotifyIcon -->
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <ApplicationIcon>Resources\app.ico</ApplicationIcon>
+    <ApplicationManifest>Properties\app.manifest</ApplicationManifest>
+    <RootNamespace>ClassManageServies</RootNamespace>
+    <AssemblyName>ClassManageServies</AssemblyName>
+    <Version>2.5.0</Version>
+    <Product>ClassManageServies</Product>
+    <!-- 允许在 Linux/macOS 上交叉编译 Windows 目标 -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <!-- 仅保留中英文卫星资源，减少发布包里的多语言文件夹 -->
+    <SatelliteResourceLanguages>zh-Hans;zh-Hant;en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <!-- ===== 发布配置：独立 + ReadyToRun + 文件夹形式（自带全部依赖，非单文件） ===== -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <SelfContained>true</SelfContained>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <PublishSingleFile>false</PublishSingleFile>
+    <PublishTrimmed>false</PublishTrimmed>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Drawing.Common" Version="10.0.0" />
+    <!-- 摄像头拍照（Windows 原生绑定） -->
+    <PackageReference Include="OpenCvSharp4" Version="4.10.0.20241108" />
+    <PackageReference Include="OpenCvSharp4.Extensions" Version="4.10.0.20241108" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.10.0.20241108" />
+    <!-- 人物检测（YOLO11n ONNX，CPU 推理，仅开启"人物分析"时加载） -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+    <!-- 实时麦克风分贝监测（最大化预览窗口旁边显示） -->
+    <PackageReference Include="NAudio" Version="2.2.1" />
+  </ItemGroup>
+
+  <!-- WPF 与 WinForms 同时启用时移除 WinForms 的隐式 using，避免 Application/Control 等类型歧义 -->
+  <ItemGroup>
+    <Using Remove="System.Drawing" />
+    <Using Remove="System.Windows.Forms" />
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- ffmpeg：自习课录制（带音频）所需，随发布一起打包 -->
+    <Content Include="..\..\tools\ffmpeg.exe">
+      <Link>tools\ffmpeg.exe</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- 人物检测模型：YOLO11n（COCO，取 person 类），仅"人物分析"开启时使用 -->
+    <Content Include="..\..\tools\models\nanodet.onnx">
+      <Link>tools\models\nanodet.onnx</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="config.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Resources\app.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <!-- 发布时剔除 ONNX Runtime 的导入库（.lib 仅编译期链接用，运行时不需要，约 21MB） -->
+  <Target Name="RemoveOnnxRuntimeLibs" AfterTargets="Publish">
+    <ItemGroup>
+      <_OnnxLibs Include="$(PublishDir)*.lib" />
+    </ItemGroup>
+    <Delete Files="@(_OnnxLibs)" />
+  </Target>
+
+</Project>

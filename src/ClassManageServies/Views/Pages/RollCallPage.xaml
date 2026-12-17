@@ -1,0 +1,134 @@
+<UserControl x:Class="ClassManageServies.Views.Pages.RollCallPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:ClassManageServies.Controls"
+             FontFamily="{StaticResource Font.Ui}" FontSize="13">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,20,24,32" MaxWidth="1180" HorizontalAlignment="Stretch">
+
+            <!-- 页头 -->
+            <StackPanel Margin="0,0,0,16">
+                <TextBlock Text="随机点名" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Brush.Ink}" />
+                <TextBlock Text="倒计时 3 秒后自动拍照，识别画面中的人物身体并随机抽取一位，放大显示被抽中同学的局部画面。"
+                           FontSize="12.5" Foreground="{StaticResource Brush.Ink3}" Margin="0,4,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- 控制条 -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                <Grid Margin="16,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{StaticResource Brush.Ink3}" VerticalAlignment="Center" />
+                        <StackPanel Margin="10,0,0,0">
+                            <TextBlock x:Name="RollTitle" Text="准备就绪" FontSize="13.5" FontWeight="SemiBold"
+                                       Foreground="{StaticResource Brush.Ink}" />
+                            <TextBlock x:Name="RollDesc" Text="点击「开始点名」，倒计时 3 秒后自动拍照并抽取一位同学。"
+                                       FontSize="11.5" Foreground="{StaticResource Brush.Ink3}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="BtnOpenFolder" Style="{StaticResource BtnBase}" Click="OnOpenFolderClick"
+                                ToolTip="打开 rec/rollcall 照片目录" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:Icon Data="{StaticResource Ico.Folder}" Width="14" Height="14"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                <TextBlock Text="照片目录" Margin="6,0,0,0" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BtnRoll" Style="{StaticResource BtnPrimary}" Click="OnRollClick" Padding="16,0">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:Icon Data="{StaticResource Ico.Play}" Width="13" Height="13"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                <TextBlock x:Name="BtnRollText" Text="开始点名" Margin="6,0,0,0" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 结果区 -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="360" />
+                </Grid.ColumnDefinitions>
+
+                <!-- 左：抽中的人（局部放大） -->
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <Border Height="42" BorderBrush="{StaticResource Brush.Line2}" BorderThickness="0,0,0,1" Padding="14,0">
+                            <Grid>
+                                <TextBlock Text="抽中的人" Style="{StaticResource PanelHeaderText}" />
+                                <TextBlock x:Name="PickedMeta" Text="等待点名" Style="{StaticResource MetaText}"
+                                           HorizontalAlignment="Right" />
+                            </Grid>
+                        </Border>
+                        <Border Margin="14" Height="540" CornerRadius="6" Background="{StaticResource Brush.PreviewBg}"
+                                ClipToBounds="True">
+                            <Grid>
+                                <Image x:Name="PickedImage" Stretch="Uniform"
+                                       RenderOptions.BitmapScalingMode="HighQuality" />
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock x:Name="PickedPlaceholder" Text="点击「开始点名」开始抽取"
+                                               Foreground="#8CA0B3" FontSize="12.5" HorizontalAlignment="Center"
+                                               TextWrapping="Wrap" TextAlignment="Center" Margin="36,0" />
+                                    <TextBlock x:Name="PickedSubPlaceholder" Text="倒计时 3 秒 → 自动拍照 → 识别人物 → 随机抽取 → 局部放大"
+                                               Foreground="#5F7488" FontSize="11.5" Margin="36,8,36,0"
+                                               HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+                                </StackPanel>
+
+                                <!-- 倒计时遮罩：底层实时摄像头画面，上层半透明倒计时 -->
+                                <Border x:Name="CountdownOverlay" Background="#0B0E12" Visibility="Collapsed">
+                                    <Grid>
+                                        <Image x:Name="CountdownImage" Stretch="Uniform"
+                                               RenderOptions.BitmapScalingMode="HighQuality" />
+                                        <Border Background="#8C0B0E12">
+                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <TextBlock Text="准备拍照" Foreground="#D0DCEA" FontSize="15"
+                                                           HorizontalAlignment="Center" />
+                                                <TextBlock x:Name="CountdownText" Text="3" Foreground="White"
+                                                           FontSize="150" FontWeight="Bold"
+                                                           FontFamily="{StaticResource Font.Mono}"
+                                                           HorizontalAlignment="Center" Margin="0,-10,0,-10" />
+                                                <TextBlock x:Name="CountdownHint" Text="请面向摄像头" Foreground="#D0DCEA"
+                                                           FontSize="14" HorizontalAlignment="Center" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- 右：现场照片（带选中框） -->
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <Border Height="42" BorderBrush="{StaticResource Brush.Line2}" BorderThickness="0,0,0,1" Padding="14,0">
+                            <Grid>
+                                <TextBlock Text="现场照片" Style="{StaticResource PanelHeaderText}" />
+                                <TextBlock x:Name="OriginalMeta" Text="等待拍照" Style="{StaticResource MetaText}"
+                                           HorizontalAlignment="Right" />
+                            </Grid>
+                        </Border>
+                        <Border Margin="14" Height="540" CornerRadius="6" Background="{StaticResource Brush.PreviewBg}"
+                                ClipToBounds="True">
+                            <Grid>
+                                <Image x:Name="OriginalImage" Stretch="Uniform"
+                                       RenderOptions.BitmapScalingMode="HighQuality" />
+                                <TextBlock x:Name="OriginalPlaceholder" Text="点名后在此显示现场照片与选中框"
+                                           Foreground="#8CA0B3" FontSize="12.5"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"
+                                           TextAlignment="Center" Margin="24,0" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

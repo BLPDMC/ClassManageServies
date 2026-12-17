@@ -1,0 +1,218 @@
+<UserControl x:Class="ClassManageServies.Views.Pages.ProcessPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:ClassManageServies.Controls"
+             FontFamily="{StaticResource Font.Ui}" FontSize="13">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,20,24,32" MaxWidth="1180" HorizontalAlignment="Stretch">
+
+            <!-- 页头 -->
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="进程记录" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Brush.Ink}" />
+                    <TextBlock Text="记录系统全部进程的启动与退出时间，持续运行且不提供关闭入口。"
+                               FontSize="12.5" Foreground="{StaticResource Brush.Ink3}" Margin="0,4,0,0" />
+                </StackPanel>
+                <Button Grid.Column="1" Style="{StaticResource BtnBase}" Click="OnRefreshClick" VerticalAlignment="Top">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:Icon Data="{StaticResource Ico.Refresh}" Width="14" Height="14"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        <TextBlock Text="刷新" Margin="6,0,0,0" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <!-- 全部进程事件 -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                <StackPanel>
+                    <Border Height="42" BorderBrush="{StaticResource Brush.Line2}" BorderThickness="0,0,0,1" Padding="14,0">
+                        <Grid>
+                            <TextBlock Text="全部进程事件" Style="{StaticResource PanelHeaderText}" />
+                            <TextBlock x:Name="TimelineTotal" Text="—" Style="{StaticResource MetaText}" HorizontalAlignment="Right" />
+                        </Grid>
+                    </Border>
+
+                    <!-- 工具条 -->
+                    <Border Padding="14,10" BorderBrush="{StaticResource Brush.Line2}" BorderThickness="0,0,0,1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Grid Grid.Column="0" Width="230">
+                                <TextBox x:Name="SearchBox" Style="{StaticResource InputBox}" Padding="28,0,8,0"
+                                         TextChanged="OnSearchChanged" />
+                                <controls:Icon Data="{StaticResource Ico.Search}" Width="13" Height="13"
+                                               Foreground="{StaticResource Brush.Ink3}" HorizontalAlignment="Left"
+                                               VerticalAlignment="Center" Margin="10,0,0,0" />
+                                <TextBlock x:Name="SearchPlaceholder" Text="搜索进程名或 PID" FontSize="12.5"
+                                           Foreground="{StaticResource Brush.Ink3}" VerticalAlignment="Center"
+                                           Margin="29,0,0,0" IsHitTestVisible="False" />
+                            </Grid>
+
+                            <Border Grid.Column="1" Background="#F0F2F5" CornerRadius="7" Padding="2" Margin="12,0,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton Style="{StaticResource SegmentedItemStyle}" GroupName="ProcFilter"
+                                                 Content="全部" Tag="all" IsChecked="True" Checked="OnFilterChecked" />
+                                    <RadioButton Style="{StaticResource SegmentedItemStyle}" GroupName="ProcFilter"
+                                                 Content="启动" Tag="Started" Checked="OnFilterChecked" />
+                                    <RadioButton Style="{StaticResource SegmentedItemStyle}" GroupName="ProcFilter"
+                                                 Content="退出" Tag="Stopped" Checked="OnFilterChecked" />
+                                    <RadioButton Style="{StaticResource SegmentedItemStyle}" GroupName="ProcFilter"
+                                                 Content="重新拉起" Tag="Restarted" Checked="OnFilterChecked" />
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock x:Name="TimelineShown" Grid.Column="2" Style="{StaticResource MetaText}"
+                                       HorizontalAlignment="Right" />
+                        </Grid>
+                    </Border>
+
+                    <!-- 表头 -->
+                    <Border Background="{StaticResource Brush.Surface2}" BorderBrush="{StaticResource Brush.Line2}"
+                            BorderThickness="0,0,0,1" Height="30" Padding="14,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="66" />
+                                <ColumnDefinition Width="26" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="70" />
+                                <ColumnDefinition Width="80" />
+                                <ColumnDefinition Width="58" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="时间" Style="{StaticResource MetaText}" />
+                            <TextBlock Grid.Column="2" Text="进程名" Style="{StaticResource MetaText}" />
+                            <TextBlock Grid.Column="3" Text="PID" Style="{StaticResource MetaText}" />
+                            <TextBlock Grid.Column="4" Text="事件" Style="{StaticResource MetaText}" />
+                            <TextBlock Grid.Column="5" Text="保护" Style="{StaticResource MetaText}" />
+                        </Grid>
+                    </Border>
+
+                    <Grid MinHeight="200">
+                        <ListBox x:Name="TimelineList" Style="{StaticResource PlainList}" Height="360"
+                                 ItemContainerStyle="{StaticResource ListRowTall}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="14,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="66" />
+                                            <ColumnDefinition Width="26" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="70" />
+                                            <ColumnDefinition Width="80" />
+                                            <ColumnDefinition Width="58" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding TimeText}" FontFamily="{StaticResource Font.Mono}"
+                                                   FontSize="11.5" Foreground="{StaticResource Brush.Ink3}" VerticalAlignment="Center" />
+                                        <Border Grid.Column="1" Width="20" Height="20" CornerRadius="4"
+                                                Background="{StaticResource Brush.LetterBg}" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Letter}" FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="{StaticResource Brush.Ink2}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <TextBlock Grid.Column="2" Text="{Binding ProcessName}" FontSize="12.5"
+                                                   Foreground="{StaticResource Brush.Ink}" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" Margin="0,0,10,0" ToolTip="{Binding ProcessName}" />
+                                        <TextBlock Grid.Column="3" Text="{Binding PidText}" FontFamily="{StaticResource Font.Mono}"
+                                                   FontSize="11.5" Foreground="{StaticResource Brush.Ink2}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="4" Text="{Binding EventText}" FontSize="12"
+                                                   Foreground="{Binding EventBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="5" Text="受保护" FontSize="11" FontWeight="Medium"
+                                                   Foreground="{StaticResource Brush.Amber}" VerticalAlignment="Center"
+                                                   Visibility="{Binding ProtectedVisibility}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock x:Name="TimelineEmpty" Text="暂无进程事件" FontSize="12.5"
+                                   Foreground="{StaticResource Brush.Ink3}" HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" Visibility="Collapsed" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 受保护进程 -->
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <Border Height="42" BorderBrush="{StaticResource Brush.Line2}" BorderThickness="0,0,0,1" Padding="14,0">
+                        <Grid>
+                            <TextBlock Text="受保护进程" Style="{StaticResource PanelHeaderText}" />
+                            <TextBlock Text="被结束时自动重新拉起 · 最多 5 秒一次" Style="{StaticResource MetaText}" HorizontalAlignment="Right" />
+                        </Grid>
+                    </Border>
+
+                    <Border Background="{StaticResource Brush.Surface2}" BorderBrush="{StaticResource Brush.Line2}"
+                            BorderThickness="0,0,0,1" Height="30" Padding="14,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="48" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="进程名" Style="{StaticResource MetaText}" />
+                            <TextBlock Grid.Column="1" Text="受保护" Style="{StaticResource MetaText}" />
+                        </Grid>
+                    </Border>
+
+                    <Grid MinHeight="64">
+                        <ListBox x:Name="RulesList" Style="{StaticResource PlainList}" MaxHeight="220"
+                                 ItemContainerStyle="{StaticResource ListRowFixed}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="14,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="120" />
+                                            <ColumnDefinition Width="48" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding ProcessName}" FontSize="12.5"
+                                                   Foreground="{StaticResource Brush.Ink}" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <CheckBox Grid.Column="1" Style="{StaticResource SwitchStyle}"
+                                                  IsChecked="{Binding Protect, Mode=TwoWay}" Click="OnRuleToggle"
+                                                  HorizontalAlignment="Left" VerticalAlignment="Center" />
+                                        <Button Grid.Column="2" Style="{StaticResource BtnIcon}" Tag="{Binding}"
+                                                Click="OnDeleteRuleClick" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                ToolTip="移除">
+                                            <controls:Icon Data="{StaticResource Ico.Trash}" Width="14" Height="14"
+                                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock x:Name="RulesEmpty" Text="暂无受保护进程" FontSize="12.5"
+                                   Foreground="{StaticResource Brush.Ink3}" HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" Visibility="Collapsed" />
+                    </Grid>
+
+                    <Border BorderBrush="{StaticResource Brush.Line2}" BorderThickness="0,1,0,0" Padding="14,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="NewRuleName" Grid.Column="0" Width="240" Style="{StaticResource InputBox}"
+                                     MaxLength="64" KeyDown="OnNewRuleKeyDown" />
+                            <Button Grid.Column="1" Style="{StaticResource BtnBase}" Click="OnAddRuleClick" Margin="8,0,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <controls:Icon Data="{StaticResource Ico.Plus}" Width="13" Height="13"
+                                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                    <TextBlock Text="添加" Margin="5,0,0,0" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Grid.Column="2" Text="输入进程名（不含 .exe），设置自动保存并立即生效"
+                                       Style="{StaticResource MetaText}" Margin="12,0,0,0" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

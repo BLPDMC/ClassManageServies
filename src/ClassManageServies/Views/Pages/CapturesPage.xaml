@@ -1,0 +1,100 @@
+<UserControl x:Class="ClassManageServies.Views.Pages.CapturesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:ClassManageServies.Controls"
+             FontFamily="{StaticResource Font.Ui}" FontSize="13">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,20,24,32" MaxWidth="1180" HorizontalAlignment="Stretch">
+
+            <!-- 页头 -->
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="抓拍记录" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Brush.Ink}" />
+                    <TextBlock x:Name="PageDesc" Text="每 5 分钟与前台界面变化时的屏幕截图和摄像头照片。"
+                               FontSize="12.5" Foreground="{StaticResource Brush.Ink3}" Margin="0,4,0,0" />
+                </StackPanel>
+                <Button x:Name="BtnCaptureNow" Grid.Column="1" Style="{StaticResource BtnBase}" Click="OnCaptureNowClick"
+                        VerticalAlignment="Top">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:Icon Data="{StaticResource Ico.Camera}" Width="14" Height="14"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        <TextBlock Text="立即抓拍" Margin="6,0,0,0" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <!-- 最近抓拍 -->
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <Border Height="42" BorderBrush="{StaticResource Brush.Line2}" BorderThickness="0,0,0,1" Padding="14,0">
+                        <Grid>
+                            <TextBlock Text="最近抓拍" Style="{StaticResource PanelHeaderText}" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock x:Name="CapturesMeta" Text="—" Style="{StaticResource MetaText}" Margin="0,0,10,0" />
+                                <Button Style="{StaticResource BtnLink}" Content="刷新" Click="OnRefreshClick" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Border Background="{StaticResource Brush.Surface2}" BorderBrush="{StaticResource Brush.Line2}"
+                            BorderThickness="0,0,0,1" Height="32" Padding="14,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="96" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="140" />
+                                <ColumnDefinition Width="140" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="时间" Style="{StaticResource MetaText}" />
+                            <TextBlock Grid.Column="1" Text="触发方式" Style="{StaticResource MetaText}" />
+                            <TextBlock Grid.Column="2" Text="前台窗口" Style="{StaticResource MetaText}" />
+                            <TextBlock Grid.Column="3" Text="屏幕" Style="{StaticResource MetaText}" />
+                            <TextBlock Grid.Column="4" Text="摄像头" Style="{StaticResource MetaText}" />
+                        </Grid>
+                    </Border>
+
+                    <Grid MinHeight="200">
+                        <ListBox x:Name="CapturesList" Style="{StaticResource PlainList}" Height="440"
+                                 ItemContainerStyle="{StaticResource ListRowFixed}"
+                                 MouseDoubleClick="OnCaptureDoubleClick">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="14,0" ToolTip="{Binding ToolTipText}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="150" />
+                                            <ColumnDefinition Width="96" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="140" />
+                                            <ColumnDefinition Width="140" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding TimeText}" FontFamily="{StaticResource Font.Mono}"
+                                                   FontSize="12" Foreground="{StaticResource Brush.Ink2}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding TriggerText}" FontSize="12"
+                                                   Foreground="{StaticResource Brush.Ink2}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="{Binding TitleText}" FontSize="12"
+                                                   Foreground="{StaticResource Brush.Ink}" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                                        <TextBlock Grid.Column="3" Text="{Binding ScreenText}" FontSize="11.5"
+                                                   Foreground="{StaticResource Brush.Ink3}" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" Margin="0,0,10,0" />
+                                        <TextBlock Grid.Column="4" Text="{Binding CameraText}" FontSize="11.5"
+                                                   Foreground="{StaticResource Brush.Ink3}" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock x:Name="CapturesEmpty" Text="暂无抓拍记录" FontSize="12.5"
+                                   Foreground="{StaticResource Brush.Ink3}" HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" Visibility="Collapsed" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
